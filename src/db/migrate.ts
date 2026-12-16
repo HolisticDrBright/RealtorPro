@@ -1,3 +1,4 @@
+import {upgradeLegacy} from "./legacy";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
@@ -16,6 +17,7 @@ if (sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='
   await sqlite.backup(path.join(backupDir, `${randomUUID()}.sqlite`));
   console.log("Pre-migration database backup saved.");
 }
+upgradeLegacy(sqlite,path.resolve(process.cwd(),"drizzle"));
 migrate(drizzle(sqlite), { migrationsFolder: path.resolve(process.cwd(), "drizzle") });
 // Setup is additive and never seeds samples or changes an existing profile.
 sqlite.prepare("INSERT INTO settings (id, agent_name, brokerage, annual_goal) SELECT 'st1', 'Agent', '', 0 WHERE NOT EXISTS (SELECT 1 FROM settings)").run();
