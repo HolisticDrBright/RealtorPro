@@ -1,0 +1,25 @@
+# Vanessa's client services
+
+RealtorPro is the CRM. Keep the private Next.js app bound to loopback. The separate public site runs with Netlify Functions and Blobs. Never publish the private app, its database, its environment files, or the repository root. The website-addon folder contains only companion changes. Use the complete website ZIP for hosting.
+
+## Trial and website
+
+Start Preview-Coastal-Desk.cmd on Windows. Select Client services. The trial is separate from the original records. Use synthetic information until the integrations have been verified. Run npm run typecheck and npm test on the branch.
+
+A domain is optional for initial testing. Connect the unzipped website as a standalone Netlify project with Node 22, npm install, node publish.mjs, public_html and netlify/functions. Use a private staging environment first. After domain purchase, follow the host's DNS instructions for the exact domain. Preserve mail and verification records. Set VANESSA_SITE_ORIGIN to the final canonical HTTPS origin in the private app, with no path. Use a different high-entropy random secret of at least 32 characters for each of INQUIRY_EXPORT_TOKEN and PORTAL_ADMIN_TOKEN. Each must match its counterpart in Netlify server settings. Do not put secrets in public files, screenshots or source control.
+
+- /guide.html captures the guide request and provides downloads. /open-house.html?event=demo-01 records a visitor. Use an opaque reference in place of demo-01, never client information. The visitor email request, newsletter opt-in and general consent are separate.
+- In Coastal desk, open Inquiries, refresh the relevant UTC week and propose a contact or existing-contact note. Approve only after checking the identity, source and consent. Review same-day imports for duplicates and reload after approval. No background synchronization or automatic marketing delivery.
+- /tour/ is a public blank mobile notebook. Add to home screen over HTTPS. Visit once online and confirm offline availability before a tour. The service worker caches the blank interface only. Use a device keyboard for dictation. Copy notes into Client services on the private computer. Clipboard and text exports may be readable by other device users. No client database or agent secrets are loaded on the phone.
+- Client room publishes only the text reviewed by the agent to the website. The invitation URL includes a random bearer key in its fragment. Treat the complete URL as a secret. Anyone with it can view the snapshot. This is not an authenticated account or live transaction file. Keep the revocation ID securely. Revoke when no longer needed. Access expires after seven days. Expired data may remain in Netlify Blobs until deleted. Revoke or delete the entry to remove it. Never include contracts, private client records or restricted MLS content. Test publication, view and revocation using fictional text before use. No invitation is sent by the app.
+- The optional marketing webhook in the website is independent of RealtorPro. Leave forwarding and newsletter webhooks unset until consent, sender identity and unsubscribe handling are verified. Use the existing private Review Inbox to approve the seven-task sequence only once per eligible contact.
+
+## Optional private environment configuration
+
+Use server-only settings on Vanessa's computer. Restart after changes. Do not use clinic credentials. Tokens below are supplied by approved providers and are not automatically refreshed. There is no API subscription included.
+
+- RESO_PROPERTY_URL and RESO_ACCESS_TOKEN require an authorized RESO Web API Property resource, exact URL with no query, and bearer token. Confirm brokerage permission, actual vendor, supported fields and allowed data use. The internal search requests up to 50 active records per city. It does not grant IDX rights. Use only the brokerage-approved public search link as idxUrl in public_html/js/config.js. Do not place a private feed token there.
+- VANESSA_GMAIL_READ_TOKEN is a short-lived Google OAuth access token from Vanessa's chosen account with Gmail read-only scope. No mail is sent. Manually check returned headers against the selected contact. Google Calendar uses the existing Integrations screen separately.
+- DOCUSIGN_HOST, DOCUSIGN_ACCOUNT_ID and DOCUSIGN_ACCESS_TOKEN use the environment associated with her authorized account. Test with demo.docusign.net first. Check DocuSign after timeouts before retrying. Creates one unsent draft with one signer. Confirm documents, routing and fields in DocuSign. No signing or sending is performed.
+- OPENAI_API_KEY and REALTOR_OPENAI_MODEL enable authorized external PDF extraction and drafting. Use a model that supports PDF file input and only approved documents under 1.35 MB. Text and PDF submissions require a separate screen confirmation. Usage may incur charges. Verify every amount, page reference, date and amendment. Relative deadlines require independent calculation. Use the local text parser if external processing is unsuitable.
+- The Growth tab provides a manual aggregate JSON file. Nothing is automatically posted to Bright OS.
