@@ -5,6 +5,7 @@ import {api} from "@/lib/client";
 import {topics,questions,blank,assessment,documented,fit,dates,requestFields} from "@/lib/coastal";
 import type {Snapshot} from "@/app/api/coastal/route";
 import type {readWeek} from "@/lib/coastal-week";
+import {headers,spreadsheet} from "@/lib/coastal-import";
 import css from "./studio.module.css";
 
 const usd=(n:number)=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
@@ -16,6 +17,7 @@ export default function Studio(){
  return d?<Desk d={d}/>:<p role="status">{message}</p>
 }
 function Desk({d}:{d:Snapshot}){
+ const [kind,mode]=useState<keyof typeof headers>("contacts");
  const [tab,setTab]=useState(0),[notice,say]=useState(""),[busy,lock]=useState(false),[pid,property]=useState(""),[e,edit]=useState(blank),[report,show]=useState(""),[brief,write]=useState(""),[tx,deal]=useState(""),[text,paste]=useState(""),[doc,file]=useState(""),[end,day]=useState(new Date().toISOString().slice(0,10)),[week,load]=useState<Awaited<ReturnType<typeof readWeek>>>(),[queued,mark]=useState<string[]>(d.reviewed.map(r=>r.source)),[draft,compose]=useState(""),[cid,person]=useState("");
  const home=d.homes.find(p=>p.id===pid),client=d.contacts.find(c=>c.id===cid);
  const name=(id:string)=>{const c=d.contacts.find(x=>x.id===id);return c?[c.firstName,c.lastName].join(" "):"Unknown contact"};
@@ -54,6 +56,12 @@ function Desk({d}:{d:Snapshot}){
  {week?.rows.map(x=>{const tag="Web · "+x.id;const body=Object.entries(x).filter(([k])=>!["name","phone","email"].includes(k)).map(([k,v])=>k+" · "+String(v)).join("\n");
  return <article key={x.id}><h3>{String(x.name||x.email)} · {x.source}</h3><p>{x.email} · Newsletter {x.newsletter===true?"requested":"not requested"}</p><details><summary>Submitted details</summary><pre>{body}</pre></details>
  <button disabled={busy||queued.includes(tag)} onClick={()=>intake(String(x.name||x.email.split("@")[0]),x.email,String(x.phone||""),body,"website",tag)}>{queued.includes(tag)?"Already proposed or applied":"Review contact or note"}</button></article>})}</section>
+ <section><h2>Reviewed spreadsheet import</h2>
+ <select aria-label="Spreadsheet source" value={kind} onChange={v=>mode(v.target.value==="contacts"?"contacts":"properties")}><option value="contacts">Contacts · Follow Up Boss or Google export</option><option value="properties">Active listings · authorized MLS export</option></select>
+ <p>Copy up to 100 rows including these headers from your spreadsheet. Use plain numbers without currency symbols. Include units in addresses. Only import listings you are authorized to manage. Check every proposed update for existing records.</p>
+ <pre>{headers[kind].join("\t")}</pre>
+ <form key={kind} onSubmit={async v=>{v.preventDefault();const form=v.currentTarget;try{const bundle=spreadsheet(kind,String(new FormData(form).get("rows")));if(await review({action:"import",bundle},"Spreadsheet · "+kind))form.reset()}catch(e){say(String(e))}}}>
+ <textarea name="rows" rows={5} maxLength={100000} required aria-label="Spreadsheet rows"/><button disabled={busy}>Preview in Review Inbox</button></form></section>
  <section><h2>Open house · agent entry</h2><p>Keep the private CRM on the agent’s side of the desk.</p>
  <form onSubmit={async v=>{v.preventDefault();const f=v.currentTarget,a=new FormData(f);if(await intake(String(a.get("name")),String(a.get("email")),String(a.get("phone")),"Open house · "+a.get("address")+" · "+d.today+"\n"+a.get("feedback")+"\nRequested email follow-up: "+a.has("permission"),"open_house","Open house"))f.reset()}}>
  <input required name="address" aria-label="Open house address" placeholder="Property address"/><input required name="name" aria-label="Visitor" placeholder="Visitor name"/><input required type="email" name="email" aria-label="Visitor email" placeholder="Email"/><input name="phone" aria-label="Visitor phone" placeholder="Optional phone"/><textarea name="feedback" aria-label="Showing notes" placeholder="Representation, priorities and feedback"/><label><input type="checkbox" name="permission"/> Visitor requested email follow-up</label><button disabled={busy}>Queue for review</button></form></section></>}
